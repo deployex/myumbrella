@@ -20,7 +20,7 @@ defmodule App1.Worker do
 
     schedule_new_deployment(interval)
 
-    {:ok, %{interval: interval, tick_count: 0}}
+    {:ok, %{interval: interval, tick_count: 0, hot_upgrades: 0}}
   end
 
   @impl true
@@ -39,13 +39,24 @@ defmodule App1.Worker do
     {:reply, state.tick_count, state}
   end
 
+  @impl true
+  def handle_call(:hot_upgrades, _from, state) do
+    {:reply, state.hot_upgrades, state}
+  end
+
   # Runs when a hot upgrade installs a version whose state shape changed.
-  # Older state has no :tick_count key, so it is added rather than assumed.
+  # Older state has no :tick_count/:hot_upgrades key, so they are added
+  # rather than assumed.
   @impl true
   def code_change(_old_vsn, state, _extra) do
-    Logger.info("Hot-upgrading #{__MODULE__} state")
+    hot_upgrades = Map.get(state, :hot_upgrades, 0) + 1
 
-    {:ok, Map.put_new(state, :tick_count, 0)}
+    Logger.info(
+      "( ͡° ͜ʖ ͡°)_/¯ Hot-upgraded #{__MODULE__}, tick_count kept intact, " <>
+        "hot_upgrades=#{hot_upgrades}"
+    )
+
+    {:ok, state |> Map.put_new(:tick_count, 0) |> Map.put(:hot_upgrades, hot_upgrades)}
   end
 
   ### ==========================================================================
@@ -53,6 +64,7 @@ defmodule App1.Worker do
   ### ==========================================================================
 
   def tick_count, do: GenServer.call(__MODULE__, :tick_count)
+  def hot_upgrades, do: GenServer.call(__MODULE__, :hot_upgrades)
 
   ### ==========================================================================
   ### Private functions
