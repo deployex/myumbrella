@@ -17,14 +17,12 @@ defmodule AppWebWeb.Endpoint do
 
   # Serve at "/" the static files from "priv/static" directory.
   #
-  # Assets are intentionally not digested (see config/prod.exs): a hot
-  # upgrade overwrites priv/static in place on the running node, so
-  # content-hashed filenames would 404 for any tab that loaded the page
-  # before the upgrade. Stable filenames keep already-open sessions working.
+  # You should set gzip to true if you are running phx.digest
+  # when deploying your static files in production.
   plug Plug.Static,
     at: "/",
     from: :app_web,
-    gzip: false,
+    gzip: true,
     only: AppWebWeb.static_paths()
 
   # Code reloading can be explicitly enabled under the

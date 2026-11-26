@@ -30,10 +30,11 @@ MIX_ENV=prod mix release
 
 ## Static Assets and Hot Upgrades
 
-`assets.deploy` does not run `phx.digest`, and `cache_static_manifest` is left unset in `config/prod.exs`.
-A hot upgrade overwrites `priv/static` in place on the running node, so a content-hashed filename would 404 for any browser tab that loaded the page before the upgrade.
-Serving stable, undigested filenames keeps already-open sessions working across an upgrade.
-This also means `Plug.Static`'s `gzip` option stays `false` in `app_web_web/endpoint.ex`, since there is no digest step producing pre-gzipped copies to serve.
+`assets.deploy` runs `phx.digest`, and `cache_static_manifest` is set in `config/prod.exs`, as [deployex's hot-upgrades guide](https://github.com/deployex/deployex/blob/main/guides/docs/hot-upgrades/README.md#phoenix-applications) recommends.
+`app_web/lib/app_web/application.ex` already calls `AppWebWeb.Endpoint.config_change/2` from `config_change/3`, which reloads the manifest on every hot upgrade, so a page opened before the upgrade keeps the digested files it loaded while a page rendered after it links to the new ones.
+Every release of this app must set `"hot_upgrade_config_change": true` in its `current.json` for that reload to happen.
+`Plug.Static`'s `gzip` option is `true` in `app_web_web/endpoint.ex` to serve the pre-gzipped copies `phx.digest` produces.
+Build both the version you are upgrading from and the one you are upgrading to in the same `_build` directory without cleaning `priv/static` between them, so the release ships both sets of digested files.
 
 ## Continuous Integration
 
