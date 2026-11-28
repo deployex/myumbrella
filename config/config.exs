@@ -19,6 +19,13 @@ import Config
 config :app_web,
   generators: [timestamp_type: :utc_datetime]
 
+config :app_1,
+  ecto_repos: [App1.Repo]
+
+config :app_1, Oban,
+  repo: App1.Repo,
+  queues: [default: 10]
+
 # Configures the endpoint
 config :app_web, AppWebWeb.Endpoint,
   url: [host: "localhost"],

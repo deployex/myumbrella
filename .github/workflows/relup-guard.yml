@@ -8,6 +8,17 @@ jobs:
   relup-guard-elixir:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -18,10 +29,23 @@ jobs:
           version-file: .tool-versions
           version-type: strict
 
+      # app_1's Repo/Oban are started on boot, so the schema needs to
+      # already exist before relup-guard-elixir boots either release.
+      - name: Create and migrate database
+        env:
+          DATABASE_URL: ecto://postgres:postgres@localhost:5432/myumbrella_prod
+          # Only needed to compile under MIX_ENV=prod here, not a real secret.
+          SECRET_KEY_BASE: 4e4e1856e9dc5462d1fc8e00f383220633c6fcd67fffe65dbfed3e0829491242
+        run: |
+          mix deps.get
+          MIX_ENV=prod mix ecto.create
+          MIX_ENV=prod mix ecto.migrate
+
       - uses: deployex/relup-guard-elixir@v1
         env:
           # Only needed to boot the release during this CI check, not a real secret.
           SECRET_KEY_BASE: 4e4e1856e9dc5462d1fc8e00f383220633c6fcd67fffe65dbfed3e0829491242
+          DATABASE_URL: ecto://postgres:postgres@localhost:5432/myumbrella_prod
         with:
           old-ref: ${{ github.event.pull_request.base.sha }}
           release-name: myumbrella
