@@ -34,6 +34,8 @@ jobs:
       - name: Create and migrate database
         env:
           DATABASE_URL: ecto://postgres:postgres@localhost:5432/myumbrella_prod
+          # Only needed to compile under MIX_ENV=prod here, not a real secret.
+          SECRET_KEY_BASE: 4e4e1856e9dc5462d1fc8e00f383220633c6fcd67fffe65dbfed3e0829491242
         run: |
           mix deps.get
           MIX_ENV=prod mix ecto.create
