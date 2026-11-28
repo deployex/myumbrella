@@ -1,0 +1,46 @@
+name: Release image
+
+# Builds and publishes a container image for every tag. Not exercised by
+# CI itself (no tag push happens as part of a normal PR), so treat a new
+# tag's run as the first real test of this workflow.
+
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compute image tag
+        id: vars
+        run: |
+          # Docker tags can't contain "+", unlike the OTP/semver version
+          # string, so the sha is joined with "-" instead of "+".
+          sha_short="${GITHUB_SHA:0:7}"
+          echo "tag=${GITHUB_REF_NAME}-${sha_short}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/myumbrella:${{ steps.vars.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/myumbrella:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
