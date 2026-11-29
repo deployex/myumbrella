@@ -30,7 +30,9 @@ defmodule App1.MixProject do
     [
       {:ecto_sql, "~> 3.14"},
       {:postgrex, "~> 0.23.0"},
-      {:oban, "~> 2.24"}
+      {:oban, "~> 2.24"},
+      # Reports this node's queues to DeployEx's Oban page
+      {:oban_met, "~> 1.3"}
     ]
   end
 end

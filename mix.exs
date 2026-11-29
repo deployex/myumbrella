@@ -33,7 +33,7 @@ defmodule Myumbrella.MixProject do
   defp deps do
     [
       # NOTE: Allows hotupgrade
-      {:jellyfish, "~> 0.2.0"}
+      {:jellyfish, "~> 1.0"}
     ]
   end
 end
